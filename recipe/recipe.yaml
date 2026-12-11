@@ -2,39 +2,34 @@
 schema_version: 1
 
 context:
+  name: ag_ui_adk
   version: "0.15.1"
 
 package:
-  name: ag_ui_adk
+  name: ${{ name | lower }}
   version: ${{ version }}
 
 source:
-  url: https://pypi.org/packages/source/a/ag_ui_adk/ag_ui_adk-${{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
   sha256: 093328a94e3c239061584a50607d4f289cd60246833ffdf0a74c8fb90681e704
 
 build:
   number: 0
   noarch: python
-  script:
-    - "python -c \"lines=open('pyproject.toml').readlines(); lines=[l for l in lines if 'asyncio>=3.4.3' not in l]; open('pyproject.toml','w').writelines(lines)\""
-    - ${{ PYTHON }} -m pip install . -vv
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
   host:
     - python ${{ python_min }}.*
     - pip
-    - uv-build >=0.8.0,<0.11
+    - setuptools
   run:
     - python >=${{ python_min }}
     - ag-ui-protocol
-    - ag-ui-a2ui-toolkit >=0.0.5
-    - a2ui-agent-sdk >=0.10.0,<0.11.0
-    - a2ui-core >=0.5.0,<0.6.0
     - aiohttp
     - fastapi
-    - google-adk >=1.16.0,<2.0.0
+    - google-adk
     - pydantic
-    - sse-starlette
     - uvicorn
 
 tests:
@@ -51,14 +46,8 @@ about:
   license: MIT
   license_file: LICENSE
   summary: ADK Middleware for AG-UI Protocol
-  description: |
-    Middleware that bridges agents built with Google's Agent Development Kit
-    (ADK) to the AG-UI protocol, translating ADK's session and event model
-    into AG-UI's streaming event format (and vice versa) so ADK-based agents
-    can be served to AG-UI-compatible frontends.
   repository: https://github.com/ag-ui-protocol/ag-ui/tree/main/integrations/adk-middleware/python
 
 extra:
   recipe-maintainers:
     - rxm7706
-    - pb01ka
